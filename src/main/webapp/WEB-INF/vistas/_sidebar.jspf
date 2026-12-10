@@ -1,0 +1,116 @@
+
+<%@ page pageEncoding="UTF-8" %>
+<%@ page import="pe.com.biblioteca.model.Usuario" %>
+<%
+    Usuario _u   = (Usuario) session.getAttribute("usuario");
+    String  _rol = (_u != null && _u.getRol() != null) ? _u.getRol() : "";
+    boolean _isAdmin         = "Administrador".equalsIgnoreCase(_rol);
+    boolean _isBibliotecario = _isAdmin || "Bibliotecario".equalsIgnoreCase(_rol);
+    String  _ctx = request.getContextPath();
+    String  _uri = request.getRequestURI();
+%>
+<nav class="col-md-2 sidebar d-flex flex-column p-3 shadow">
+
+    <div class="sidebar-logo mb-2">
+        <i class="fas fa-book-reader me-2"></i>BiblioTech
+    </div>
+
+    <ul class="nav flex-column flex-grow-1">
+
+        <li class="nav-item">
+            <a class="nav-link <%= _uri.contains("DashboardServlet") || _uri.contains("dashboard") ? "active" : "" %>"
+               href="<%= _ctx %>/DashboardServlet">
+                <i class="fas fa-home me-2"></i> Inicio
+            </a>
+        </li>
+
+        <% if (_isBibliotecario) { %>
+        <li class="nav-item">
+            <a class="nav-link <%= _uri.contains("LibroServlet") || _uri.contains("form_libro") ? "active" : "" %>"
+               href="<%= _ctx %>/LibroServlet?accion=listar">
+                <i class="fas fa-book me-2"></i> Gesti&oacute;n Libros
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link <%= _uri.contains("SocioServlet") || _uri.contains("form_socio") ? "active" : "" %>"
+               href="<%= _ctx %>/SocioServlet?accion=listar">
+                <i class="fas fa-id-card me-2"></i> Gesti&oacute;n Socios
+            </a>
+        </li>
+        <% } %>
+
+        <li class="nav-item">
+            <a class="nav-link <%= _uri.contains("PrestamoServlet") || _uri.contains("form_prestamo") ? "active" : "" %>"
+               href="<%= _ctx %>/PrestamoServlet?accion=listar">
+                <i class="fas fa-exchange-alt me-2"></i> Pr&eacute;stamos
+            </a>
+        </li>
+
+        <% if (_isAdmin) { %>
+        <li class="nav-item border-top border-secondary mt-2 pt-2">
+            <a class="nav-link <%= _uri.contains("UsuarioServlet") || _uri.contains("form_usuario") ? "active" : "" %>"
+               href="<%= _ctx %>/UsuarioServlet?action=listar">
+                <i class="fas fa-user-shield me-2"></i> Personal (Staff)
+            </a>
+        </li>
+        <% } %>
+
+    </ul>
+
+<div class="border-top border-secondary pt-3 mt-2">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
+                 style="width:36px;height:36px;">
+                <i class="fas fa-user text-white small"></i>
+            </div>
+            <div class="flex-grow-1 overflow-hidden">
+                <p class="mb-0 text-white fw-semibold small text-truncate">
+                    <%= _u != null ? _u.getNombreUsuario() : "" %>
+                </p>
+                <span class="badge bg-secondary" style="font-size:.65rem;"><%= _rol %></span>
+            </div>
+            <button class="btn btn-sm btn-outline-info p-1" style="line-height:1;"
+                    data-bs-toggle="modal" data-bs-target="#modalPerfil" title="Mi perfil">
+                <i class="fas fa-id-badge"></i>
+            </button>
+        </div>
+        <a class="nav-link text-danger p-0 small fw-bold"
+           href="<%= _ctx %>/UsuarioServlet?action=logout">
+            <i class="fas fa-sign-out-alt me-2"></i> Cerrar Sesi&oacute;n
+        </a>
+    </div>
+</nav>
+
+<div class="modal fade" id="modalPerfil" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h6 class="modal-title mb-0">
+                    <i class="fas fa-user-circle me-2"></i>Mi Perfil
+                </h6>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center py-4">
+                <div class="bg-primary rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                     style="width:64px;height:64px;">
+                    <i class="fas fa-user fa-2x text-white"></i>
+                </div>
+                <h6 class="fw-bold mb-1"><%= _u != null ? _u.getNombreUsuario() : "" %></h6>
+                <span class="badge bg-primary px-3 py-2 mb-3"><%= _rol %></span>
+                <div class="text-start border rounded p-2 bg-light">
+                    <p class="small mb-1">
+                        <i class="fas fa-hashtag text-muted me-1"></i>
+                        <strong>ID:</strong> <%= _u != null ? _u.getIdUsuario() : "" %>
+                    </p>
+                    <p class="small mb-0">
+                        <i class="fas fa-circle text-success me-1" style="font-size:.6rem;"></i>
+                        <strong>Estado:</strong> <span class="text-success">Activo</span>
+                    </p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
